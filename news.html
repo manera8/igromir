@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAMERX — Новости киберспорта и игр</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="particles-bg"></div>
+
+    <header class="header">
+        <div class="container">
+            <div class="nav">
+                <div class="logo">🎮 GAMERX</div>
+                <ul class="nav-links">
+                    <li><a href="index.html">Главная</a></li>
+                    <li><a href="news.html" class="active">Новости</a></li>
+                    <li><a href="tournaments.html">Турниры</a></li>
+                    <li><a href="games.html">Игры</a></li>
+                    <li><a href="streams.html">🎥 Стримы</a></li>
+                </ul>
+                <button class="theme-toggle" id="themeToggle">🌙 Тёмная</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1 class="page-title">📰 НОВОСТИ КИБЕРСПОРТА И ИГР</h1>
+        
+        <!-- Статистика -->
+        <div class="news-stats">
+            <div class="stat-card">📰 Всего новостей: <span id="totalNews">0</span></div>
+            <div class="stat-card">❤️ Всего лайков: <span id="totalLikes">0</span></div>
+            <div class="stat-card">💬 Всего комментариев: <span id="totalComments">0</span></div>
+        </div>
+        
+        <!-- Фильтры -->
+        <div class="filter-bar">
+            <button class="filter-btn active" data-filter="all">Все</button>
+            <button class="filter-btn" data-filter="CS2">🎯 CS2</button>
+            <button class="filter-btn" data-filter="Dota 2">⚔️ Dota 2</button>
+            <button class="filter-btn" data-filter="Valorant">💥 Valorant</button>
+            <button class="filter-btn" data-filter="Новинка">🆕 Новинки игр</button>
+            <button class="filter-btn" data-filter="Турнир">🏆 Турниры</button>
+        </div>
+        
+        <!-- Сортировка -->
+        <div class="sort-bar">
+            <label>Сортировать:</label>
+            <select id="sortNews">
+                <option value="date">📅 По дате (новые)</option>
+                <option value="likes">❤️ По лайкам</option>
+                <option value="comments">💬 По комментариям</option>
+            </select>
+        </div>
+
+        <!-- Сетка новостей -->
+        <div class="news-grid" id="allNewsGrid"></div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>💀 GAMERX — комментируй, лайкай, будь в курсе! 💀</p>
+            <p>🔥 Горячие клавиши: C - Новости | G - Игры | S - Стримы | T - Турниры</p>
+        </div>
+    </footer>
+
+    <div id="videoModal" class="modal">
+        <span class="close-modal">&times;</span>
+        <iframe id="modalIframe" src="" frameborder="0" allowfullscreen></iframe>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="data.js"></script>
+    <script src="comments.js"></script>
+    <script src="main.js"></script>
+    <script>
+        let currentFilter = 'all';
+        let currentSort = 'date';
+        
+        // Подсчёт статистики
+        function updateNewsStats() {
+            document.getElementById('totalNews').innerText = NEWS_DATABASE.length;
+            
+            let totalLikes = NEWS_DATABASE.reduce((sum, news) => sum + news.likes, 0);
+            document.getElementById('totalLikes').innerText = totalLikes;
+            
+            let totalComments = COMMENTS_DATABASE.filter(c => !c.parentId).length;
+            document.getElementById('totalComments').innerText = totalComments;
+        }
+        
+        // Сортировка новостей
+        function sortNews(newsArray) {
+            const sorted = [...newsArray];
+            switch(currentSort) {
+                case 'likes':
+                    return sorted.sort((a,b) => b.likes - a.likes);
+                case 'comments':
+                    return sorted.sort((a,b) => {
+                        const commentsA = COMMENTS_DATABASE.filter(c => c.newsId === a.id && !c.parentId).length;
+                        const commentsB = COMMENTS_DATABASE.filter(c => c.newsId === b.id && !c.parentId).length;
+                        return commentsB - commentsA;
+                    });
+                case 'date':
+                default:
+                    return sorted.sort((a,b) => b.id - a.id);
+            }
+        }
+        
+        // Рендер новостей
+        function renderFilteredNews() {
+            let filtered = NEWS_DATABASE;
+            if (currentFilter !== 'all') {
+                filtered = NEWS_DATABASE.filter(n => n.category === currentFilter);
+            }
+            
+            filtered = sortNews(filtered);
+            
+            const container = document.getElementById('allNewsGrid');
+            if (!container) return;
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="no-results">😢 Новостей в этой категории пока нет</div>';
+                return;
+            }
+            
+            container.innerHTML = filtered.map(news => {
+                const commentsCount = COMMENTS_DATABASE.filter(c => c.newsId === news.id && !c.parentId).length;
+                return `
+                    <div class="card news-full" data-news-id="${news.id}">
+                        <div class="card-content">
+                            <div class="news-header">
+                                <span class="news-category" style="color: var(--accent);">🏷️ ${news.category}</span>
+                                <span class="news-date">📅 ${new Date(news.date || Date.now()).toLocaleDateString()}</span>
+                            </div>
+                            <h3 class="news-title">${news.title}</h3>
+                            <p class="news-desc">${news.desc}</p>
+                            <div class="news-actions">
+                                <button class="like-btn news-like" data-id="${news.id}">
+                                    ❤️ <span class="like-count">${news.likes}</span>
+                                </button>
+                                <button class="comment-toggle" data-id="${news.id}">
+                                    💬 <span class="comment-count">${commentsCount}</span> комментариев
+                                </button>
+                                <a href="${news.link}" target="_blank" class="read-more">🔗 Читать полностью →</a>
+                                <button class="watch-trailer" data-video="${news.videoId}">🎬 Смотреть трейлер</button>
+                            </div>
+                            <div class="comments-section" id="comments-section-${news.id}" style="display: none;">
+                                <div class="comments-header">
+                                    <h4>💬 Комментарии (<span class="comments-count-display">${commentsCount}</span>)</h4>
+                                </div>
+                                <div id="comments-container-${news.id}" class="comments-container"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Рендерим комментарии для каждой новости (скрыто)
+            filtered.forEach(news => {
+                renderCommentsForNews(news.id, `comments-container-${news.id}`);
+            });
+            
+            // Обработчики лайков
+            document.querySelectorAll('.news-like').forEach(btn => {
+                btn.removeEventListener('click', handleNewsLike);
+                btn.addEventListener('click', handleNewsLike);
+            });
+            
+            // Обработчики показа/скрытия комментариев
+            document.querySelectorAll('.comment-toggle').forEach(btn => {
+                btn.removeEventListener('click', toggleComments);
+                btn.addEventListener('click', toggleComments);
+            });
+            
+            // Обработчики трейлеров
+            document.querySelectorAll('.watch-trailer').forEach(btn => {
+                btn.removeEventListener('click', handleNewsTrailer);
+                btn.addEventListener('click', handleNewsTrailer);
+            });
+            
+            updateNewsStats();
+        }
+        
+        function handleNewsLike(e) {
+            e.stopPropagation();
+            const btn = e.currentTarget;
+            const newsId = parseInt(btn.dataset.id);
+            const newsItem = NEWS_DATABASE.find(n => n.id === newsId);
+            
+            if (newsItem) {
+                newsItem.likes++;
+                const likeSpan = btn.querySelector('.like-count');
+                if (likeSpan) likeSpan.innerText = newsItem.likes;
+                
+                // Анимация
+                btn.style.transform = 'scale(1.2)';
+                setTimeout(() => btn.style.transform = 'scale(1)', 150);
+                
+                updateNewsStats();
+            }
+        }
+        
+        function toggleComments(e) {
+            const btn = e.currentTarget;
+            const newsId = btn.dataset.id;
+            const commentsSection = document.getElementById(`comments-section-${newsId}`);
+            
+            if (commentsSection) {
+                const isVisible = commentsSection.style.display === 'block';
+                commentsSection.style.display = isVisible ? 'none' : 'block';
+                btn.style.color = isVisible ? '' : 'var(--accent)';
+            }
+        }
+        
+        function handleNewsTrailer(e) {
+            const videoId = e.currentTarget.dataset.video;
+            if (videoId) openVideo(videoId);
+        }
+        
+        // Обновляем renderCommentsForNews из comments.js (расширяем)
+        const originalRenderComments = window.renderCommentsForNews;
+        window.renderCommentsForNews = function(newsId, containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            
+            const comments = getCommentsForNews(newsId);
+            
+            if (comments.length === 0) {
+                container.innerHTML = '<div class="no-comments">😢 Пока нет комментариев. Будь первым!</div>';
+            } else {
+                container.innerHTML = comments.map(comment => renderCommentHtml(comment)).join('');
+            }
+            
+            // Форма добавления комментария
+            const formHtml = `
+                <div class="comment-form" data-news-id="${newsId}">
+                    <div class="form-row">
+                        <input type="text" class="comment-author" placeholder="Твой никнейм" maxlength="20">
+                    </div>
+                    <textarea class="comment-text" placeholder="Напиши что-то охренительное..." rows="2"></textarea>
+                    <button class="btn-submit-comment">💬 Отправить комментарий</button>
+                </div>
+            `;
+            
+            container.insertAdjacentHTML('beforeend', formHtml);
+            
+            // Обработчик отправки
+            const submitBtn = container.querySelector('.btn-submit-comment:last-child');
+            if (submitBtn) {
+                submitBtn.addEventListener('click', () => {
+                    const authorInput = submitBtn.closest('.comment-form').querySelector('.comment-author');
+                    const textInput = submitBtn.closest('.comment-form').querySelector('.comment-text');
+                    const author = authorInput.value.trim() || "Аноним";
+                    const text = textInput.value.trim();
+                    
+                    if (text) {
+                        addComment(newsId, author, text);
+                        renderCommentsForNews(newsId, containerId);
+                        
+                        // Обновляем счётчик комментариев
+                        const newCount = getCommentsForNews(newsId).length;
+                        const commentToggle = document.querySelector(`.comment-toggle[data-id="${newsId}"]`);
+                        if (commentToggle) {
+                            const countSpan = commentToggle.querySelector('.comment-count');
+                            if (countSpan) countSpan.innerText = newCount;
+                        }
+                        const displaySpan = document.getElementById(`comments-section-${newsId}`)?.querySelector('.comments-count-display');
+                        if (displaySpan) displaySpan.innerText = newCount;
+                    }
+                });
+            }
+            
+            // Обработчики лайков комментариев и ответов
+            document.querySelectorAll('.like-comment').forEach(btn => {
+                btn.removeEventListener('click', handleCommentLike);
+                btn.addEventListener('click', handleCommentLike);
+            });
+            
+            document.querySelectorAll('.reply-btn').forEach(btn => {
+                btn.removeEventListener('click', handleReplyClick);
+                btn.addEventListener('click', handleReplyClick);
+            });
+        }
+        
+        function handleCommentLike(e) {
+            const commentId = parseInt(e.currentTarget.dataset.id);
+            const newLikes = likeComment(commentId);
+            if (newLikes !== null) {
+                e.currentTarget.querySelector('span').innerText = newLikes;
+                e.currentTarget.style.transform = 'scale(1.2)';
+                setTimeout(() => e.currentTarget.style.transform = 'scale(1)', 150);
+            }
+        }
+        
+        function handleReplyClick(e) {
+            const commentId = parseInt(e.currentTarget.dataset.id);
+            const comment = COMMENTS_DATABASE.find(c => c.id === commentId);
+            if (!comment) return;
+            
+            const repliesContainer = document.getElementById(`replies-${commentId}`);
+            if (repliesContainer) {
+                const existingForm = repliesContainer.querySelector('.comment-form');
+                if (!existingForm) {
+                    const replyFormHtml = `
+                        <div class="comment-form reply-form" data-parent="${commentId}" data-news-id="${comment.newsId}">
+                            <input type="text" class="comment-author" placeholder="Твой никнейм" maxlength="20">
+                            <textarea class="comment-text" placeholder="Ответить..." rows="2"></textarea>
+                            <button class="btn-submit-reply">💬 Ответить</button>
+                        </div>
+                    `;
+                    repliesContainer.insertAdjacentHTML('beforeend', replyFormHtml);
+                    
+                    const submitReply = repliesContainer.querySelector('.btn-submit-reply');
+                    if (submitReply) {
+                        submitReply.addEventListener('click', () => {
+                            const form = submitReply.closest('.reply-form');
+                            const author = form.querySelector('.comment-author').value.trim() || "Аноним";
+                            const text = form.querySelector('.comment-text').value.trim();
+                            
+                            if (text) {
+                                addComment(comment.newsId, author, text, commentId);
+                                renderCommentsForNews(comment.newsId, `comments-container-${comment.newsId}`);
+                            }
+                        });
+                    }
+                }
+            }
+        }
+        
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            initParticles();
+            initModal();
+            initHotkeys();
+            
+            // Ждём загрузки комментариев
+            setTimeout(() => {
+                renderFilteredNews();
+            }, 100);
+            
+            // Фильтры
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentFilter = btn.dataset.filter;
+                    renderFilteredNews();
+                });
+            });
+            
+            // Сортировка
+            document.getElementById('sortNews').addEventListener('change', (e) => {
+                currentSort = e.target.value;
+                renderFilteredNews();
+            });
+        });
+    </script>
+</body>
+</html>

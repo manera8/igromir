@@ -1,0 +1,754 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg-primary: #0a0b10;
+    --bg-secondary: #11131c;
+    --card-bg: #12141e;
+    --text-primary: #f0f3fa;
+    --text-secondary: #a0a8c3;
+    --accent: #ff3366;
+    --accent-glow: #ff3366cc;
+    --accent-2: #ffaa33;
+    --border: #252a3a;
+}
+
+body.light {
+    --bg-primary: #f4f6fc;
+    --bg-secondary: #ffffff;
+    --card-bg: #ffffff;
+    --text-primary: #1a1e2c;
+    --text-secondary: #4a4f6e;
+    --border: #dce1f0;
+}
+
+body {
+    font-family: 'Inter', 'Poppins', system-ui, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.5;
+    transition: background 0.2s, color 0.2s;
+}
+
+.container {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+/* HEADER */
+.header {
+    position: sticky;
+    top: 0;
+    backdrop-filter: blur(16px);
+    background: rgba(var(--bg-primary), 0.85);
+    border-bottom: 2px solid var(--accent);
+    z-index: 100;
+    padding: 16px 0;
+}
+
+.nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.logo {
+    font-size: 1.8rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.nav-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+}
+
+.nav-links a {
+    color: var(--text-primary);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 8px 0;
+    transition: 0.2s;
+}
+
+.nav-links a:hover, .nav-links a.active {
+    color: var(--accent);
+    border-bottom: 2px solid var(--accent);
+}
+
+.theme-toggle {
+    background: var(--card-bg);
+    border: 1px solid var(--accent);
+    padding: 8px 20px;
+    border-radius: 40px;
+    cursor: pointer;
+    font-weight: bold;
+    color: var(--accent);
+}
+
+/* HERO */
+.hero {
+    padding: 80px 0 60px;
+    text-align: center;
+    background: radial-gradient(circle at 30% 0%, var(--bg-secondary), var(--bg-primary));
+}
+
+.hero h1 {
+    font-size: 3.5rem;
+    background: linear-gradient(to right, #fff, var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 20px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 12px 32px;
+    border-radius: 40px;
+    font-weight: bold;
+    text-decoration: none;
+    margin: 8px;
+    transition: 0.2s;
+    cursor: pointer;
+    border: none;
+}
+
+.btn-primary {
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 0 12px var(--accent-glow);
+}
+
+.btn-primary:hover {
+    transform: scale(1.05);
+    background: #e6225c;
+}
+
+.btn-outline {
+    border: 2px solid var(--accent-2);
+    color: var(--accent-2);
+    background: transparent;
+}
+
+/* Сетки */
+.section-title, .page-title {
+    font-size: 2rem;
+    margin: 48px 0 24px;
+    border-left: 6px solid var(--accent);
+    padding-left: 20px;
+}
+
+.news-grid, .games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 28px;
+    margin-bottom: 50px;
+}
+
+.card {
+    background: var(--card-bg);
+    border-radius: 24px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    border-color: var(--accent);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.3);
+}
+
+.card-img {
+    height: 180px;
+    background-size: cover;
+    background-position: center;
+}
+
+.card-content {
+    padding: 20px;
+}
+
+/* Фильтры */
+.filter-bar, .search-bar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 24px 0;
+}
+
+.filter-btn, .search-bar input, .search-bar select {
+    padding: 10px 20px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 40px;
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.filter-btn.active, .filter-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+}
+
+.search-bar input {
+    flex: 1;
+    min-width: 200px;
+}
+
+/* Турнирные карточки */
+.tournaments-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 30px;
+}
+
+.tournament-card {
+    background: var(--card-bg);
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.tournament-header {
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    color: white;
+}
+
+.tournament-body {
+    padding: 20px;
+}
+
+.teams {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 16px 0;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.match-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 16px 24px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.match-teams {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    font-weight: bold;
+}
+
+/* Модалка */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.95);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal iframe {
+    width: 80%;
+    height: 70%;
+    border-radius: 24px;
+}
+
+.close-modal {
+    position: absolute;
+    top: 30px;
+    right: 40px;
+    color: white;
+    font-size: 48px;
+    cursor: pointer;
+}
+
+/* Футер */
+footer {
+    background: var(--bg-secondary);
+    padding: 40px 0;
+    text-align: center;
+    margin-top: 60px;
+    border-top: 1px solid var(--accent);
+}
+
+/* Адаптив */
+@media (max-width: 768px) {
+    .hero h1 { font-size: 2rem; }
+    .nav { flex-direction: column; }
+    .container { padding: 0 16px; }
+    .match-card { flex-direction: column; text-align: center; }
+}
+/* СТРИМЫ */
+.streams-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 24px;
+    margin: 24px 0;
+}
+
+.stream-player {
+    background: var(--card-bg);
+    border-radius: 24px;
+    overflow: hidden;
+}
+
+.stream-player iframe {
+    width: 100%;
+    height: 500px;
+}
+
+.stream-chat iframe {
+    width: 100%;
+    height: 500px;
+}
+
+.streamer-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: var(--bg-secondary);
+    border-radius: 16px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.streamer-card:hover {
+    background: var(--accent);
+    transform: translateX(8px);
+}
+
+.streamer-status {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ff3366;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0.3; transform: scale(1.2); }
+}
+
+/* КОММЕНТАРИИ */
+.comment {
+    display: flex;
+    gap: 16px;
+    padding: 16px;
+    background: var(--bg-secondary);
+    border-radius: 16px;
+    margin-bottom: 16px;
+}
+
+.comment-reply {
+    margin-left: 60px;
+    background: var(--bg-primary);
+}
+
+.comment-avatar {
+    font-size: 2rem;
+}
+
+.comment-content {
+    flex: 1;
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.comment-author {
+    font-weight: bold;
+    color: var(--accent);
+}
+
+.comment-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 12px;
+}
+
+.like-comment, .reply-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.like-comment:hover, .reply-btn:hover {
+    color: var(--accent);
+}
+
+.comment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 16px;
+    background: var(--bg-secondary);
+    border-radius: 16px;
+}
+
+.comment-author, .comment-text {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    color: var(--text-primary);
+}
+
+.btn-submit-comment {
+    background: var(--accent);
+    border: none;
+    padding: 10px;
+    border-radius: 12px;
+    color: white;
+    cursor: pointer;
+}
+
+/* РЕЙТИНГ ИГР */
+.rating-stars {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0;
+    font-size: 1.2rem;
+}
+
+.vote-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0;
+}
+
+.vote-btn {
+    background: var(--bg-primary);
+    border: 1px solid var(--accent-2);
+    border-radius: 8px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    transition: 0.1s;
+}
+
+.vote-btn:hover {
+    background: var(--accent-2);
+    color: black;
+}
+
+/* Фид комментариев */
+.comments-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 24px 0;
+}
+
+.recent-comment {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    align-items: center;
+}
+
+.recent-avatar {
+    font-size: 1.5rem;
+}
+
+/* ЧАСТИЦЫ */
+#particles-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* ГОРЯЧИЕ КЛАВИШИ */
+.hotkeys-hint {
+    font-size: 0.8rem;
+    opacity: 0.6;
+    margin-top: 16px;
+}
+/* АВТОРИЗАЦИЯ В ШАПКЕ */
+#authButtons {
+    display: flex;
+    gap: 12px;
+}
+
+.btn-login, .btn-register {
+    padding: 8px 20px;
+    border-radius: 40px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn-login {
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+}
+
+.btn-register {
+    background: var(--accent);
+    border: none;
+    color: white;
+}
+
+#userInfo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.level-badge {
+    background: var(--accent-2);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #1a1e2c;
+}
+
+.xp-bar-container {
+    width: 100px;
+    height: 8px;
+    background: var(--bg-primary);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.xp-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    width: 0%;
+    transition: width 0.3s;
+}
+
+.xp-bar-container.big {
+    width: 100%;
+    height: 12px;
+}
+
+.btn-logout {
+    background: none;
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+/* МОДАЛКА АВТОРИЗАЦИИ */
+.auth-modal {
+    max-width: 400px;
+    background: var(--bg-secondary);
+    border-radius: 24px;
+    padding: 0;
+}
+
+.auth-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+}
+
+.auth-tab {
+    flex: 1;
+    padding: 16px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.auth-tab.active {
+    color: var(--accent);
+    border-bottom: 2px solid var(--accent);
+}
+
+.auth-form {
+    display: none;
+    padding: 24px;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.auth-form.active {
+    display: flex;
+}
+
+.auth-form input {
+    padding: 12px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text-primary);
+}
+
+/* ПРОФИЛЬ */
+.profile-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 32px;
+    margin: 32px 0;
+}
+
+.profile-sidebar {
+    background: var(--card-bg);
+    border-radius: 24px;
+    padding: 24px;
+    text-align: center;
+    border: 1px solid var(--border);
+}
+
+.profile-avatar {
+    font-size: 5rem;
+    margin-bottom: 16px;
+}
+
+.profile-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 24px 0;
+}
+
+.profile-stats .stat {
+    text-align: center;
+    padding: 12px;
+    background: var(--bg-primary);
+    border-radius: 16px;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--accent);
+    display: block;
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.profile-join-date {
+    padding: 12px;
+    background: var(--bg-primary);
+    border-radius: 12px;
+    margin: 16px 0;
+}
+
+.btn-change-avatar {
+    background: none;
+    border: 1px solid var(--accent-2);
+    padding: 10px;
+    border-radius: 40px;
+    cursor: pointer;
+}
+
+/* ДОСТИЖЕНИЯ */
+.achievements-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.achievement-card {
+    display: flex;
+    gap: 16px;
+    padding: 16px;
+    background: var(--bg-secondary);
+    border-radius: 16px;
+    align-items: center;
+}
+
+.achievement-card.locked {
+    opacity: 0.5;
+}
+
+.achievement-card.unlocked {
+    border-left: 4px solid var(--accent-2);
+}
+
+.achievement-icon {
+    font-size: 2rem;
+}
+
+/* УВЕДОМЛЕНИЯ */
+.notification, .level-up-notification, .achievement-notification {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--card-bg);
+    border-left: 4px solid var(--accent);
+    padding: 16px 24px;
+    border-radius: 12px;
+    transform: translateX(400px);
+    transition: transform 0.3s;
+    z-index: 1000;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+
+.notification.show, .level-up-notification.show, .achievement-notification.show {
+    transform: translateX(0);
+}
+
+.notification.error {
+    border-left-color: #ff4444;
+}
+
+.notification.success {
+    border-left-color: #44ff44;
+}
+
+.level-up-notification {
+    bottom: 100px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #1a1e2c;
+}
+
+/* АДАПТИВ ПРОФИЛЯ */
+@media (max-width: 768px) {
+    .profile-layout {
+        grid-template-columns: 1fr;
+    }
+}

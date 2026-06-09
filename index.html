@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>GAMERX — Главный портал</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <!-- Анимированный фон с частицами -->
+    <div id="particles-bg"></div>
+    
+    <header class="header">
+        <div class="container">
+            <div class="nav">
+                <div class="logo">🎮 GAMERX</div>
+                <ul class="nav-links">
+                    <li><a href="index.html" class="active">Главная</a></li>
+                    <li><a href="news.html">Новости</a></li>
+                    <li><a href="tournaments.html">Турниры</a></li>
+                    <li><a href="games.html">Игры</a></li>
+                    <li><a href="streams.html">🎥 Стримы</a></li>
+                    <li><a href="profile.html">👤 Профиль</a></li>
+                </ul>
+                <div id="authButtons">
+                    <button class="btn-login" onclick="window.showAuthModal()">Вход</button>
+                    <button class="btn-register" onclick="window.showAuthModal()">Регистрация</button>
+                </div>
+                <div id="userInfo" style="display: none; align-items: center; gap: 12px;">
+                    <span id="userAvatar" style="font-size: 1.5rem; cursor: pointer;" onclick="window.location.href='profile.html'"></span>
+                    <span id="userName" style="cursor: pointer;" onclick="window.location.href='profile.html'"></span>
+                    <span id="userLevel" class="level-badge"></span>
+                    <div class="xp-bar-container">
+                        <div class="xp-bar-fill" id="xpBarFill"></div>
+                    </div>
+                    <button class="btn-logout" onclick="window.logout()">Выйти</button>
+                </div>
+                <button class="theme-toggle" id="themeToggle">🌙 Тёмная</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <h1>САМЫЙ ОХРЕНЕННЫЙ <br> ИГРОВОЙ ПОРТАЛ</h1>
+                <p>CS2 | DOTA 2 | VALORANT | ТУРНИКИ | СТРИМЫ | КОММЕНТАРИИ</p>
+                <div>
+                    <a href="news.html" class="btn btn-primary">💥 Свежие новости</a>
+                    <a href="streams.html" class="btn btn-outline">🎥 Топ стримы</a>
+                </div>
+            </div>
+        </section>
+
+        <div class="container">
+            <h2 class="section-title">🔥 ТОП новости часа</h2>
+            <div class="news-grid" id="topNewsGrid"></div>
+            
+            <h2 class="section-title">🎮 ТОП игр по версии сообщества</h2>
+            <div class="games-grid" id="topRatedGames"></div>
+            
+            <h2 class="section-title">💬 Последние комментарии</h2>
+            <div class="comments-feed" id="recentComments"></div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>💀 GAMERX — хардкорный портал с лайками, стримами и чиллом 💀</p>
+            <p>🔥 Подписывайся: <a href="#">Telegram</a> | <a href="#">Discord</a> | <a href="#">Twitch</a></p>
+            <p class="hotkeys-hint">💡 Горячие клавиши: C - Новости | S - Стримы | G - Игры | T - Турниры | H - Главная</p>
+        </div>
+    </footer>
+
+    <!-- Модалка для видео -->
+    <div id="videoModal" class="modal">
+        <span class="close-modal">&times;</span>
+        <iframe id="modalIframe" src="" frameborder="0" allowfullscreen></iframe>
+    </div>
+
+    <!-- Модалка авторизации -->
+    <div id="authModal" class="modal">
+        <div class="modal-content auth-modal">
+            <span class="close-modal" onclick="window.closeAuthModal()">&times;</span>
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Вход</button>
+                <button class="auth-tab" data-tab="register">Регистрация</button>
+            </div>
+            
+            <!-- Форма входа -->
+            <div id="loginForm" class="auth-form active">
+                <input type="text" id="loginUsername" placeholder="Никнейм">
+                <input type="password" id="loginPassword" placeholder="Пароль">
+                <button onclick="window.handleLogin()" class="btn-primary">Войти</button>
+            </div>
+            
+            <!-- Форма регистрации -->
+            <div id="registerForm" class="auth-form">
+                <input type="text" id="regUsername" placeholder="Никнейм (мин. 3 символа)">
+                <input type="email" id="regEmail" placeholder="Email">
+                <input type="password" id="regPassword" placeholder="Пароль (мин. 4 символа)">
+                <button onclick="window.handleRegister()" class="btn-primary">Зарегистрироваться</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="data.js"></script>
+    <script src="comments.js"></script>
+    <script src="ratings.js"></script>
+    <script src="auth.js"></script>
+    <script src="achievements.js"></script>
+    <script src="main.js"></script>
+    <script>
+        // Глобальные функции для авторизации
+        window.showAuthModal = function() {
+            const modal = document.getElementById('authModal');
+            if (modal) modal.style.display = 'flex';
+        }
+        
+        window.closeAuthModal = function() {
+            const modal = document.getElementById('authModal');
+            if (modal) modal.style.display = 'none';
+            // Очищаем поля
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('regUsername').value = '';
+            document.getElementById('regEmail').value = '';
+            document.getElementById('regPassword').value = '';
+        }
+        
+        window.handleLogin = function() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const result = loginUser(username, password);
+            
+            if (result.success) {
+                window.closeAuthModal();
+                updateUIForUser();
+                showNotification('Добро пожаловать, ' + username + '!', 'success');
+                // Обновляем контент на странице
+                loadMainContent();
+            } else {
+                showNotification(result.message, 'error');
+            }
+        }
+        
+        window.handleRegister = function() {
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const result = registerUser(username, email, password);
+            
+            if (result.success) {
+                window.closeAuthModal();
+                updateUIForUser();
+                showNotification(result.message, 'success');
+                loadMainContent();
+            } else {
+                showNotification(result.message, 'error');
+            }
+        }
+        
+        window.logout = function() {
+            logoutUser();
+            updateUIForUser();
+            showNotification('Ты вышел из аккаунта', 'info');
+            loadMainContent();
+        }
+        
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerText = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 100);
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 500);
+            }, 3000);
+        }
+        
+        function loadMainContent() {
+            // Топ новости
+            const topNews = [...NEWS_DATABASE].sort((a,b) => b.likes - a.likes).slice(0,4);
+            renderNewsToContainer(topNews, 'topNewsGrid');
+            
+            // Топ игры по рейтингу
+            const topGames = [...GAMES_DATABASE].sort((a,b) => (b.userRating || 0) - (a.userRating || 0)).slice(0,4);
+            renderGamesToContainer(topGames, 'topRatedGames');
+            
+            // Последние комментарии
+            renderRecentComments('recentComments');
+        }
+        
+        // Переключение табов в модалке
+        function initAuthTabs() {
+            document.querySelectorAll('.auth-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabName = tab.dataset.tab;
+                    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+                    document.getElementById(`${tabName}Form`).classList.add('active');
+                });
+            });
+        }
+        
+        // Закрытие модалки по клику вне окна
+        window.onclick = function(event) {
+            const modal = document.getElementById('authModal');
+            if (event.target === modal) {
+                window.closeAuthModal();
+            }
+            const videoModal = document.getElementById('videoModal');
+            if (event.target === videoModal) {
+                videoModal.style.display = 'none';
+                const iframe = document.getElementById('modalIframe');
+                if (iframe) iframe.src = '';
+            }
+        }
+        
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            initParticles();
+            initModal();
+            initHotkeys();
+            initAuthTabs();
+            loadMainContent();
+            
+            // Если пользователь авторизован, показываем профиль
+            setTimeout(() => {
+                updateUIForUser();
+            }, 100);
+        });
+    </script>
+</body>
+</html>

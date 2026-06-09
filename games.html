@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAMERX — Каталог игр с рейтингом</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="particles-bg"></div>
+
+    <header class="header">
+        <div class="container">
+            <div class="nav">
+                <div class="logo">🎮 GAMERX</div>
+                <ul class="nav-links">
+                    <li><a href="index.html">Главная</a></li>
+                    <li><a href="news.html">Новости</a></li>
+                    <li><a href="tournaments.html">Турниры</a></li>
+                    <li><a href="games.html" class="active">Игры</a></li>
+                    <li><a href="streams.html">🎥 Стримы</a></li>
+                </ul>
+                <button class="theme-toggle" id="themeToggle">🌙 Тёмная</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1 class="page-title">🎮 КАТАЛОГ ИГР 2024-2025</h1>
+        
+        <!-- Статистика голосования -->
+        <div class="stats-bar" id="statsBar">
+            <div class="stat-card">⭐ Средний рейтинг: <span id="avgRating">0</span></div>
+            <div class="stat-card">🗳️ Всего голосов: <span id="totalVotes">0</span></div>
+            <div class="stat-card">🎮 Игр в каталоге: <span id="totalGames">0</span></div>
+        </div>
+
+        <!-- Поиск и фильтры -->
+        <div class="search-bar">
+            <input type="text" id="gameSearch" placeholder="🔍 Искать игру по названию или жанру...">
+            <select id="genreFilter">
+                <option value="all">Все жанры</option>
+                <option value="Шутер">Шутер</option>
+                <option value="MOBA">MOBA</option>
+                <option value="RPG">RPG</option>
+                <option value="Экшен">Экшен</option>
+                <option value="Симулятор">Симулятор</option>
+            </select>
+            <select id="sortFilter">
+                <option value="rating">По рейтингу ↓</option>
+                <option value="rating-asc">По рейтингу ↑</option>
+                <option value="name">По названию А-Я</option>
+                <option value="votes">По популярности</option>
+            </select>
+        </div>
+
+        <!-- Сетка игр -->
+        <div class="games-grid" id="allGamesGrid"></div>
+        
+        <!-- Пагинация -->
+        <div class="pagination" id="pagination"></div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>💀 GAMERX — голосуй за любимые игры, влияй на рейтинг! 💀</p>
+            <p>🔥 Горячие клавиши: G - Игры | C - Новости | S - Стримы | T - Турниры</p>
+        </div>
+    </footer>
+
+    <div id="videoModal" class="modal">
+        <span class="close-modal">&times;</span>
+        <iframe id="modalIframe" src="" frameborder="0" allowfullscreen></iframe>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="data.js"></script>
+    <script src="ratings.js"></script>
+    <script src="main.js"></script>
+    <script>
+        let currentPage = 1;
+        const gamesPerPage = 9;
+        let currentGames = [];
+        
+        // Обновление статистики
+        function updateStats() {
+            let totalVotes = 0;
+            let totalRatingSum = 0;
+            let ratedGames = 0;
+            
+            GAMES_DATABASE.forEach(game => {
+                if (game.votesCount && game.votesCount > 0) {
+                    totalVotes += game.votesCount;
+                    totalRatingSum += game.userRating * game.votesCount;
+                    ratedGames++;
+                }
+            });
+            
+            const avgRating = ratedGames > 0 ? (totalRatingSum / totalVotes).toFixed(1) : 0;
+            document.getElementById('avgRating').innerText = avgRating;
+            document.getElementById('totalVotes').innerText = totalVotes;
+            document.getElementById('totalGames').innerText = GAMES_DATABASE.length;
+        }
+        
+        // Сортировка игр
+        function sortGames(games, sortType) {
+            const sorted = [...games];
+            switch(sortType) {
+                case 'rating':
+                    return sorted.sort((a,b) => (b.userRating || 0) - (a.userRating || 0));
+                case 'rating-asc':
+                    return sorted.sort((a,b) => (a.userRating || 0) - (b.userRating || 0));
+                case 'name':
+                    return sorted.sort((a,b) => a.name.localeCompare(b.name));
+                case 'votes':
+                    return sorted.sort((a,b) => (b.votesCount || 0) - (a.votesCount || 0));
+                default:
+                    return sorted;
+            }
+        }
+        
+        // Фильтрация игр
+        function filterGames() {
+            const searchTerm = document.getElementById('gameSearch').value.toLowerCase();
+            const genre = document.getElementById('genreFilter').value;
+            const sort = document.getElementById('sortFilter').value;
+            
+            let filtered = GAMES_DATABASE.filter(game => {
+                const matchesSearch = game.name.toLowerCase().includes(searchTerm) || 
+                                     game.genre.toLowerCase().includes(searchTerm);
+                const matchesGenre = genre === 'all' || game.genre === genre;
+                return matchesSearch && matchesGenre;
+            });
+            
+            currentGames = sortGames(filtered, sort);
+            currentPage = 1;
+            renderGamesWithPagination();
+            updateStats();
+        }
+        
+        // Рендер с пагинацией
+        function renderGamesWithPagination() {
+            const start = (currentPage - 1) * gamesPerPage;
+            const end = start + gamesPerPage;
+            const pageGames = currentGames.slice(start, end);
+            
+            renderGamesWithRating(pageGames, 'allGamesGrid');
+            renderPagination();
+        }
+        
+        // Пагинация
+        function renderPagination() {
+            const totalPages = Math.ceil(currentGames.length / gamesPerPage);
+            const container = document.getElementById('pagination');
+            if (!container || totalPages <= 1) {
+                if (container) container.innerHTML = '';
+                return;
+            }
+            
+            let pagesHtml = '<div class="pagination-controls">';
+            if (currentPage > 1) {
+                pagesHtml += `<button class="page-btn" data-page="${currentPage - 1}">◀ Назад</button>`;
+            }
+            
+            for (let i = 1; i <= Math.min(totalPages, 5); i++) {
+                pagesHtml += `<button class="page-btn ${i === currentPage ? 'active' : ''}" data-page="${i}">${i}</button>`;
+            }
+            
+            if (currentPage < totalPages) {
+                pagesHtml += `<button class="page-btn" data-page="${currentPage + 1}">Вперед ▶</button>`;
+            }
+            pagesHtml += '</div>';
+            
+            container.innerHTML = pagesHtml;
+            
+            document.querySelectorAll('.page-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentPage = parseInt(btn.dataset.page);
+                    renderGamesWithPagination();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+        }
+        
+        // Расширенный рендер игр с дополнительной информацией
+        window.renderGamesWithRating = function(gamesArray, containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            
+            if (gamesArray.length === 0) {
+                container.innerHTML = '<div class="no-results">😢 Ничего не найдено. Попробуй другие фильтры!</div>';
+                return;
+            }
+            
+            container.innerHTML = gamesArray.map(game => `
+                <div class="card game-card-rated" data-game="${game.name}">
+                    <div class="card-img" style="background-image: linear-gradient(0deg, var(--bg-primary) 0%, transparent 70%), url('${game.img}'); background-size: cover;">
+                        <div class="game-year">${game.year || '2024'}</div>
+                    </div>
+                    <div class="card-content">
+                        <h3>${game.name}</h3>
+                        <p style="color: var(--accent-2);">${game.genre}</p>
+                        <div class="rating-stars" data-game="${game.name}">
+                            <div class="stars-display">${renderStars(game.userRating || 0)}</div>
+                            <span class="rating-score">${(game.userRating || 0).toFixed(1)}</span>
+                            <span class="rating-votes">(${game.votesCount || 0} голосов)</span>
+                        </div>
+                        <div class="vote-buttons">
+                            <span class="vote-label">Моя оценка:</span>
+                            ${[1,2,3,4,5,6,7,8,9,10].map(score => `
+                                <button class="vote-btn" data-game="${game.name}" data-score="${score}">${score}</button>
+                            `).join('')}
+                        </div>
+                        <div class="game-footer">
+                            <span class="game-price">💰 ${game.price || 'Бесплатно'}</span>
+                            <div>
+                                <button class="watch-trailer-small" data-video="${game.videoId || 'dQw4w9WgXcQ'}">🎬 Трейлер</button>
+                                <a href="${game.link}" target="_blank" class="btn-primary-small">Играть →</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Обработчики голосования
+            document.querySelectorAll('.vote-btn').forEach(btn => {
+                btn.removeEventListener('click', handleVote);
+                btn.addEventListener('click', handleVote);
+            });
+            
+            // Обработчики трейлеров
+            document.querySelectorAll('.watch-trailer-small').forEach(btn => {
+                btn.removeEventListener('click', handleTrailer);
+                btn.addEventListener('click', handleTrailer);
+            });
+        }
+        
+        function handleVote(e) {
+            e.stopPropagation();
+            const btn = e.currentTarget;
+            const gameName = btn.dataset.game;
+            const score = parseInt(btn.dataset.score);
+            
+            rateGame(gameName, score);
+            
+            // Анимация
+            btn.style.transform = 'scale(1.3)';
+            btn.style.background = 'var(--accent)';
+            setTimeout(() => {
+                btn.style.transform = 'scale(1)';
+                btn.style.background = '';
+            }, 200);
+            
+            // Обновляем отображение
+            const gameCard = btn.closest('.game-card-rated');
+            const game = GAMES_DATABASE.find(g => g.name === gameName);
+            if (game && gameCard) {
+                const starsContainer = gameCard.querySelector('.stars-display');
+                if (starsContainer) {
+                    starsContainer.innerHTML = renderStars(game.userRating);
+                }
+                const scoreSpan = gameCard.querySelector('.rating-score');
+                const votesSpan = gameCard.querySelector('.rating-votes');
+                if (scoreSpan) scoreSpan.innerText = game.userRating.toFixed(1);
+                if (votesSpan) votesSpan.innerText = `(${game.votesCount} голосов)`;
+            }
+            
+            updateStats();
+        }
+        
+        function handleTrailer(e) {
+            const videoId = e.currentTarget.dataset.video;
+            if (videoId) openVideo(videoId);
+        }
+        
+        function renderStars(rating) {
+            const fullStars = Math.floor(rating / 2);
+            const halfStar = rating % 2 >= 1;
+            const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+            return '⭐'.repeat(fullStars) + (halfStar ? '½' : '') + '☆'.repeat(emptyStars);
+        }
+        
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            initParticles();
+            initModal();
+            initHotkeys();
+            
+            // Ждём загрузки рейтингов
+            setTimeout(() => {
+                filterGames();
+            }, 100);
+            
+            // События фильтров
+            document.getElementById('gameSearch').addEventListener('input', filterGames);
+            document.getElementById('genreFilter').addEventListener('change', filterGames);
+            document.getElementById('sortFilter').addEventListener('change', filterGames);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAMERX — Стримы</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="particles-bg"></div>
+    
+    <header class="header">
+        <div class="container">
+            <div class="nav">
+                <div class="logo">🎮 GAMERX</div>
+                <ul class="nav-links">
+                    <li><a href="index.html">Главная</a></li>
+                    <li><a href="news.html">Новости</a></li>
+                    <li><a href="tournaments.html">Турниры</a></li>
+                    <li><a href="games.html">Игры</a></li>
+                    <li><a href="streams.html" class="active">🎥 Стримы</a></li>
+                </ul>
+                <button class="theme-toggle" id="themeToggle">🌙 Тёмная</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <h1 class="page-title">🎥 ТОП СТРИМЫ ПРЯМО СЕЙЧАС</h1>
+        
+        <div class="streams-layout">
+            <div class="stream-player">
+                <div class="stream-header">
+                    <span id="currentStreamerName">Buster</span>
+                    <span id="currentStreamGame">CS2</span>
+                </div>
+                <iframe id="twitchPlayer" src="https://player.twitch.tv/?channel=buster&parent=localhost" frameborder="0" allowfullscreen></iframe>
+                <div class="stream-chat">
+                    <iframe id="twitchChat" src="https://www.twitch.tv/embed/buster/chat?parent=localhost" frameborder="0"></iframe>
+                </div>
+            </div>
+            
+            <div class="streams-list">
+                <h3>📺 Русскоязычные стримеры</h3>
+                <div class="streamers-grid" id="streamersList"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>💀 GAMERX — смотри стримы, не уходя с портала 💀</p>
+        </div>
+    </footer>
+
+    <script src="data.js"></script>
+    <script src="main.js"></script>
+    <script>
+        const STREAMERS = [
+            { name: "Buster", game: "CS2", viewers: "12.5k", channel: "buster" },
+            { name: "Nix", game: "Dota 2", viewers: "8.2k", channel: "nix" },
+            { name: "Stray228", game: "Valorant", viewers: "5.1k", channel: "stray228" },
+            { name: "Evelone", game: "Just Chatting", viewers: "15.3k", channel: "evelone" },
+            { name: "Jabka", game: "GTA RP", viewers: "7.8k", channel: "jabka" }
+        ];
+        
+        function renderStreamers() {
+            const container = document.getElementById('streamersList');
+            container.innerHTML = STREAMERS.map(s => `
+                <div class="streamer-card" data-channel="${s.channel}">
+                    <div class="streamer-status live"></div>
+                    <div class="streamer-info">
+                        <strong>${s.name}</strong>
+                        <span>${s.game}</span>
+                        <span class="viewers">👁️ ${s.viewers}</span>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.querySelectorAll('.streamer-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const channel = card.dataset.channel;
+                    const name = card.querySelector('strong').innerText;
+                    const game = card.querySelector('span:first-of-type').innerText;
+                    
+                    document.getElementById('twitchPlayer').src = `https://player.twitch.tv/?channel=${channel}&parent=localhost`;
+                    document.getElementById('twitchChat').src = `https://www.twitch.tv/embed/${channel}/chat?parent=localhost`;
+                    document.getElementById('currentStreamerName').innerText = name;
+                    document.getElementById('currentStreamGame').innerText = game;
+                });
+            });
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            renderStreamers();
+            initTheme();
+            initParticles();
+        });
+    </script>
+</body>
+</html>

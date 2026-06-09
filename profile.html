@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAMERX — Мой профиль</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="particles-bg"></div>
+
+    <header class="header">
+        <div class="container">
+            <div class="nav">
+                <div class="logo">🎮 GAMERX</div>
+                <ul class="nav-links">
+                    <li><a href="index.html">Главная</a></li>
+                    <li><a href="news.html">Новости</a></li>
+                    <li><a href="tournaments.html">Турниры</a></li>
+                    <li><a href="games.html">Игры</a></li>
+                    <li><a href="streams.html">🎥 Стримы</a></li>
+                </ul>
+                <div id="authButtons">
+                    <button class="btn-login" onclick="showAuthModal()">Вход</button>
+                    <button class="btn-register" onclick="showAuthModal()">Регистрация</button>
+                </div>
+                <div id="userInfo" style="display: none; align-items: center; gap: 12px;">
+                    <span id="userAvatar" style="font-size: 1.5rem;"></span>
+                    <span id="userName"></span>
+                    <span id="userLevel" class="level-badge"></span>
+                    <div class="xp-bar-container">
+                        <div class="xp-bar-fill" id="xpBarFill"></div>
+                    </div>
+                    <button class="btn-logout" onclick="logout()">Выйти</button>
+                </div>
+                <button class="theme-toggle" id="themeToggle">🌙 Тёмная</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="profile-layout">
+            <!-- Левая колонка - аватар и инфо -->
+            <div class="profile-sidebar">
+                <div class="profile-avatar" id="profileAvatar">😎</div>
+                <h2 id="profileName">GamerX_Legend</h2>
+                <div class="profile-level">
+                    <span>Уровень <span id="profileLevel">1</span></span>
+                    <div class="xp-bar-container big">
+                        <div class="xp-bar-fill" id="profileXpBar"></div>
+                    </div>
+                    <span id="profileXpText">0 / 100 XP</span>
+                </div>
+                <div class="profile-stats">
+                    <div class="stat">
+                        <span class="stat-value" id="statComments">0</span>
+                        <span class="stat-label">Комментариев</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value" id="statLikes">0</span>
+                        <span class="stat-label">Лайков</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value" id="statRatings">0</span>
+                        <span class="stat-label">Оценок игр</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value" id="statNews">0</span>
+                        <span class="stat-label">Прочитано новостей</span>
+                    </div>
+                </div>
+                <div class="profile-join-date">
+                    📅 На сайте с: <span id="joinDate"></span>
+                </div>
+                <button class="btn-change-avatar" onclick="changeAvatar()">🎨 Сменить аватар</button>
+            </div>
+
+            <!-- Правая колонка - достижения -->
+            <div class="profile-achievements">
+                <h3>🏆 ДОСТИЖЕНИЯ</h3>
+                <div class="achievements-grid" id="achievementsGrid"></div>
+            </div>
+        </div>
+        
+        <!-- История активности -->
+        <div class="profile-activity">
+            <h3>📊 История активности</h3>
+            <div class="activity-chart" id="activityChart">
+                <!-- Тут будет график активности -->
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>💀 GAMERX — прокачивай уровень, получай достижения! 💀</p>
+        </div>
+    </footer>
+
+    <!-- Модалка авторизации -->
+    <div id="authModal" class="modal">
+        <div class="modal-content auth-modal">
+            <span class="close-modal" onclick="closeAuthModal()">&times;</span>
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Вход</button>
+                <button class="auth-tab" data-tab="register">Регистрация</button>
+            </div>
+            
+            <!-- Форма входа -->
+            <div id="loginForm" class="auth-form active">
+                <input type="text" id="loginUsername" placeholder="Никнейм">
+                <input type="password" id="loginPassword" placeholder="Пароль">
+                <button onclick="handleLogin()" class="btn-primary">Войти</button>
+            </div>
+            
+            <!-- Форма регистрации -->
+            <div id="registerForm" class="auth-form">
+                <input type="text" id="regUsername" placeholder="Никнейм (мин. 3 символа)">
+                <input type="email" id="regEmail" placeholder="Email">
+                <input type="password" id="regPassword" placeholder="Пароль (мин. 4 символа)">
+                <button onclick="handleRegister()" class="btn-primary">Зарегистрироваться</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="data.js"></script>
+    <script src="comments.js"></script>
+    <script src="ratings.js"></script>
+    <script src="auth.js"></script>
+    <script src="achievements.js"></script>
+    <script src="main.js"></script>
+    <script>
+        function loadProfile() {
+            if (!CURRENT_USER) {
+                showAuthModal();
+                return;
+            }
+            
+            document.getElementById('profileAvatar').innerText = CURRENT_USER.avatar;
+            document.getElementById('profileName').innerText = CURRENT_USER.username;
+            document.getElementById('profileLevel').innerText = CURRENT_USER.level;
+            
+            const xpPercent = (CURRENT_USER.xp / CURRENT_USER.xpToNext) * 100;
+            document.getElementById('profileXpBar').style.width = `${xpPercent}%`;
+            document.getElementById('profileXpText').innerText = `${CURRENT_USER.xp} / ${CURRENT_USER.xpToNext} XP`;
+            
+            document.getElementById('statComments').innerText = CURRENT_USER.stats.comments;
+            document.getElementById('statLikes').innerText = CURRENT_USER.stats.likes;
+            document.getElementById('statRatings').innerText = CURRENT_USER.stats.gamesRated;
+            document.getElementById('statNews').innerText = CURRENT_USER.stats.newsRead;
+            
+            const joinDate = new Date(CURRENT_USER.joinDate).toLocaleDateString();
+            document.getElementById('joinDate').innerText = joinDate;
+            
+            renderAchievements();
+        }
+        
+        function renderAchievements() {
+            const container = document.getElementById('achievementsGrid');
+            if (!container || !CURRENT_USER) return;
+            
+            container.innerHTML = ACHIEVEMENTS_LIST.map(ach => {
+                const isUnlocked = CURRENT_USER.achievements.includes(ach.id);
+                return `
+                    <div class="achievement-card ${isUnlocked ? 'unlocked' : 'locked'}">
+                        <div class="achievement-icon">${isUnlocked ? '🏆' : '🔒'}</div>
+                        <div class="achievement-info">
+                            <strong>${ach.name}</strong>
+                            <p>${ach.description}</p>
+                            <small>+${ach.reward} XP</small>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function changeAvatar() {
+            if (!CURRENT_USER) return;
+            
+            const newAvatar = prompt("Выбери новую аватарку (эмодзи):", CURRENT_USER.avatar);
+            if (newAvatar && newAvatar.length <= 2) {
+                const dbUser = USERS_DATABASE.find(u => u.id === CURRENT_USER.id);
+                if (dbUser) {
+                    dbUser.avatar = newAvatar;
+                    CURRENT_USER.avatar = newAvatar;
+                    saveUsers();
+                    loadProfile();
+                    updateUIForUser();
+                }
+            }
+        }
+        
+        function handleLogin() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const result = loginUser(username, password);
+            
+            if (result.success) {
+                closeAuthModal();
+                loadProfile();
+                updateUIForUser();
+                showNotification('Добро пожаловать, ' + username + '!', 'success');
+            } else {
+                showNotification(result.message, 'error');
+            }
+        }
+        
+        function handleRegister() {
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const result = registerUser(username, email, password);
+            
+            if (result.success) {
+                closeAuthModal();
+                loadProfile();
+                updateUIForUser();
+                showNotification(result.message, 'success');
+            } else {
+                showNotification(result.message, 'error');
+            }
+        }
+        
+        function logout() {
+            logoutUser();
+            window.location.href = 'index.html';
+        }
+        
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerText = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 100);
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 500);
+            }, 3000);
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            initParticles();
+            initModal();
+            initHotkeys();
+            loadProfile();
+            
+            // Переключение табов в модалке
+            document.querySelectorAll('.auth-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabName = tab.dataset.tab;
+                    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+                    document.getElementById(`${tabName}Form`).classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
